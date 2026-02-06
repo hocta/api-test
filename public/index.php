@@ -9,21 +9,31 @@ use Application\UseCase\DeleteShop;
 use Application\UseCase\GetShop;
 use Application\UseCase\ListShops;
 use Application\UseCase\UpdateShop;
+use Infrastructure\Config\EnvLoader;
 use Infrastructure\Http\Controller\ShopController;
 use Infrastructure\Http\Request;
 use Infrastructure\Http\Router;
-use Infrastructure\Persistence\SqliteShopRepository;
+use Infrastructure\Persistence\MysqlShopRepository;
+
+// --- Load .env ---
+EnvLoader::load(__DIR__ . '/../.env');
 
 // --- Database ---
-$dbPath = __DIR__ . '/../database/shops.db';
-$pdo = new PDO("sqlite:{$dbPath}");
-$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$host = getenv('DB_HOST') ?: 'localhost';
+$port = getenv('DB_PORT') ?: '3306';
+$database = getenv('DB_DATABASE') ?: 'shops_db';
+$username = getenv('DB_USERNAME') ?: 'root';
+$password = getenv('DB_PASSWORD') ?: 'root';
 
-$schema = file_get_contents(__DIR__ . '/../database/schema.sql');
-$pdo->exec($schema);
+$dsn = "mysql:host={$host};port={$port};dbname={$database};charset=utf8mb4";
+$pdo = new PDO($dsn, $username, $password, [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    PDO::ATTR_EMULATE_PREPARES => false,
+]);
 
 // --- Dependency wiring ---
-$repository = new SqliteShopRepository($pdo);
+$repository = new MysqlShopRepository($pdo);
 
 $controller = new ShopController(
     new CreateShop($repository),

@@ -5,7 +5,7 @@ namespace Infrastructure\Persistence;
 use Domain\Entity\Shop;
 use Domain\Port\ShopRepositoryInterface;
 
-class SqliteShopRepository implements ShopRepositoryInterface
+class MysqlShopRepository implements ShopRepositoryInterface
 {
     private \PDO $pdo;
 
